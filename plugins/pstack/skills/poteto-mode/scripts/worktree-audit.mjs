@@ -10,9 +10,10 @@
 //
 // Without a transcripts path it scans every runtime's transcripts directory
 // that exists: Claude Code's projects under $CLAUDE_CONFIG_DIR, Codex's sessions
-// and archived_sessions under $CODEX_HOME, and Pi's sessions and pstack subagent
-// sessions under $PI_CODING_AGENT_DIR (defaults: ~/.claude, ~/.codex, ~/.pi/agent),
-// plus Copilot and session metadata from the local OpenCode 2 service.
+// and archived_sessions under $CODEX_HOME, and Pi's sessions (pi-subagents children
+// included, under sessions/.../run-N/) and pstack subagent sessions under
+// $PI_CODING_AGENT_DIR (defaults: ~/.claude, ~/.codex, ~/.pi/agent), plus Copilot
+// and session metadata from the local OpenCode 2 service.
 //
 // Compressed rollouts use native Zstd when it reads complete streams. Other
 // runtimes fall back to zstd on PATH. A decode failure makes the whole chat
