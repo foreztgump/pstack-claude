@@ -6,7 +6,7 @@ import { homedir, tmpdir } from "node:os";
 import { join } from "node:path";
 
 import { loadAgentTypes } from "../../plugins/pstack/pi/agent-files.ts";
-import { checkEffort, defaultSettings, parseSheet, piInvocation, readSheet, resolveModel } from "../../plugins/pstack/pi/config.ts";
+import { checkEffort, defaultSettings, depthOf, parseSheet, piInvocation, readSheet, resolveModel } from "../../plugins/pstack/pi/config.ts";
 import { chmodDeniesReads } from "../session-hook-sheets.mjs";
 
 test("compiled Bun virtual script paths are not forwarded to child Pi processes", () => {
@@ -67,6 +67,14 @@ test.each(["openai", "openai-codex"])("OpenAI aliases prefer the 6.2 model in %s
     expect(resolveModel(alias, settings, undefined, parent, { find: () => undefined })).toBe(`${provider}/${fallback}`);
     expect(resolveModel(alias, settings, parseSheet(`pi models: ${alias}=custom/model`), parent, catalog)).toBe("custom/model");
   }
+});
+
+test("a pi-subagents child counts as one layer down, and pstack's own flag wins", () => {
+  expect(depthOf(undefined, {})).toBe(0);
+  expect(depthOf(undefined, { PI_SUBAGENT_CHILD: "1" })).toBe(1);
+  expect(depthOf(undefined, { PI_SUBAGENT_CHILD: "0" })).toBe(0);
+  expect(depthOf("2", { PI_SUBAGENT_CHILD: "1" })).toBe(2);
+  expect(depthOf("1", {})).toBe(1);
 });
 
 test("only an exact pi ask tool: off line turns the ask tool off", () => {
