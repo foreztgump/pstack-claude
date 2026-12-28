@@ -47,31 +47,39 @@ export function piModelNamesSection(models) {
     `| Alias | ${columns.map(code).join(" | ")} |\n| --- |${" --- |".repeat(columns.length)}\n` +
     models.available.map((alias) => `| ${code(alias)} | ${columns.map((p) => code(tables[p][alias])).join(" | ")} |`).join("\n");
   return (
-    "Skills name models by the Claude aliases in their Models sections. On Pi, pass the alias as the `agent` " +
-    "tool's `model`. The table lists the catalog-compatible defaults for the provider the session's current model " +
+    "Skills name models by the Claude aliases in their Models sections. pi-subagents has no aliases: `model` on a " +
+    "`subagent` launch is an exact `provider/id`, so translate each alias before the call. Use the sheet's role " +
+    "value when it is already a full ID. Otherwise use the alias's entry in the sheet's `pi models:` line. With no " +
+    "entry, use this table, which lists the catalog-compatible defaults for the provider the session's current model " +
     `comes from. Other providers use the ${code(fallback)} column.\n\n` +
     table +
-    `\n\nOn the two OpenAI providers, Pi first looks for the Codex default (${code(models.codex.default)} for ${code(models.tiers.default)}), ` +
+    `\n\nOn the two OpenAI providers, first look for the Codex default (${code(models.codex.default)} for ${code(models.tiers.default)}), ` +
     `worker (${code(models.codex.worker)} for ${code(models.tiers.worker)}), or strongest model (${code(models.codex.strongest)} for ${code(models.tiers.strongest)}) ` +
-    "in the session's model registry. When that model is absent, Pi uses the ID in the table." +
-    (minimaxFlagship ? ` For the strongest alias (${code(models.tiers.strongest)}), both MiniMax providers use ${code(minimaxFlagship)} when the session's model registry lists it, and the ID in the table otherwise.` : "") +
+    "in the session's model registry. When that model is absent, use the ID in the table. `pi --list-models` prints the registry." +
+    (minimaxFlagship ? ` For the strongest alias (${code(models.tiers.strongest)}), both MiniMax providers take ${code(minimaxFlagship)} when the session's model registry lists it, and the ID in the table otherwise.` : "") +
     Object.entries(preferred)
       .map(([provider, newer]) => {
         const runs = Object.entries(newer).map(([alias, id]) => `${code(alias)} runs ${code(id)}`);
         return ` The ${code(provider)} column's ${runs.join(" and its ")} when the session's model registry lists that model, and the ID in the table otherwise.`;
       })
       .join("") +
-    "\n\nPi warns that Anthropic bills Claude used through Pi per token, as extra usage, even on a Claude subscription. " +
-    "Pi shows that warning only in interactive mode, never for the `pi --mode rpc` children the `agent` tool runs.\n\n" +
-    "A `pi models: opus=<provider/id>, sonnet=<provider/id>` line in the Pi override sheet points each alias " +
-    "it names at another Pi model, whatever the session's provider. Add one when the session's provider has no " +
-    `column above and Pi has no credentials for ${code(fallback)}, because each alias then resolves to an ${code(`${fallback}/*`)} ` +
-    `ID and the ${code("agent")} call fails with ${code(`No API key found for ${fallback}`)}. ` +
-    "The `agent` tool also takes a full " +
-    "`provider/id`, passed through unchanged, and `inherit-parent`, `auto`, or no `model` runs the child on the " +
-    `parent's current model. Diverse-model panels (${panelSkills(models)}) ` +
-    "stay diverse only while their aliases resolve to distinct models. If one model family is all you can reach, " +
-    "vary the reasoning effort and note in the verdict that diversity was reduced.\n\n" +
+    "\n\nA `pi models: opus=<provider/id>, sonnet=<provider/id>` line in the Pi override sheet points each alias " +
+    "it names at a Pi model, whatever the session's provider. Add one when the session's provider has no " +
+    `column above and Pi has no credentials for ${code(fallback)}. Pi warns that Anthropic bills Claude used through ` +
+    "Pi per token, as extra usage, even on a Claude subscription.\n\n" +
+    "`subagent` has no effort parameter. A role's `@<level>`, or the sheet's `default effort` level, becomes a " +
+    "suffix on the model: `gateway/glm-5.3:high`. Where a skill says to pass an `effort`, use the suffix. `session` " +
+    "adds none, so the child runs at its agent file's `thinking:`, else at the parent's current level. A level above " +
+    "`subagents.maxThinking` in Pi's settings fails the launch. No model in this profile has `xhigh`, so do not use " +
+    "it, though `/setup-pstack` offers it.\n\n" +
+    "For `inherit-parent` or `auto`, omit `model`, as the skills say. The child then runs on the model its agent " +
+    "file names, and on the parent's model only when the file names none. An unknown or ambiguous `model` fails with " +
+    "the closest IDs. Where `subagents.modelScope` limits an agent to its own model, as in this profile, any other " +
+    "`model` on it is refused, so pick for each seat an agent that accepts the seat's model. In a `tasks` run the " +
+    "launch still returns an id and only that child fails, so check that every seat answered.\n\n" +
+    `Diverse-model panels (${panelSkills(models)}) stay diverse only while their seats resolve to distinct models. ` +
+    "Pass each seat's own `model`. If one model family is all you can reach, vary the reasoning level and note in " +
+    "the verdict that diversity was reduced.\n\n" +
     "`/setup-pstack` writes the configured model list. On Pi, keep the aliases and remap them with `pi models:`."
   );
 }
